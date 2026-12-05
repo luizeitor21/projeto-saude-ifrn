@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Funcionários — Setor de Saúde IFRN{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Cadastro / Edição -->
+    <div class="col-lg-4">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header">
+                {% if funcionario_editando %}
+                    Editar Funcionário
+                {% else %}
+                    Cadastrar Funcionário
+                {% endif %}
+            </div>
+            <div class="p-3">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-ifrn">
+                            {% if funcionario_editando %}Salvar Alterações{% else %}Cadastrar Funcionário{% endif %}
+                        </button>
+                        {% if funcionario_editando %}
+                            <a href="{% url 'lista_funcionarios' %}" class="btn btn-outline-secondary">Cancelar Edição</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Funcionários Cadastrados -->
+    <div class="col-lg-8">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header d-flex justify-content-between align-items-center">
+                <span>Funcionários Cadastrados</span>
+                <span class="badge bg-secondary">{{ funcionarios|length }} registro(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-ifrn">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Matrícula</th>
+                            <th>Cargo / Especialidade</th>
+                            <th>Campus</th>
+                            <th>Contato</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for funcionario in funcionarios %}
+                            <tr>
+                                <td class="fw-semibold">{{ funcionario.nome_completo }}</td>
+                                <td>{{ funcionario.matricula }}</td>
+                                <td>
+                                    <div>{{ funcionario.get_cargo_display }}</div>
+                                    <small class="text-muted">{{ funcionario.especialidade }}</small>
+                                </td>
+                                <td>{{ funcionario.campus.nome }}</td>
+                                <td>
+                                    <div class="small">{{ funcionario.email }}</div>
+                                    <small class="text-muted">{{ funcionario.telefone }}</small>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{% url 'editar_funcionario' funcionario.pk %}" class="btn btn-sm btn-outline-success">Editar</a>
+                                        <form method="post" action="{% url 'excluir_funcionario' funcionario.pk %}" onsubmit="return confirm('Deseja realmente excluir o funcionário {{ funcionario.nome_completo }}?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-ifrn-vermelho">Excluir</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Nenhum funcionário cadastrado até o momento.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

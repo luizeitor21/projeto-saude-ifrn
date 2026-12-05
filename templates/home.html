@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Início e Dashboard SAD — Setor de Saúde IFRN{% endblock %}
+
+{% block content %}
+<div class="card-ifrn p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="badge-institucional mb-2 d-inline-block">Coordenação de Atenção à Saúde • SAD</span>
+            <h1 class="h3 mb-1 fw-bold text-dark">Sistema de Agendamento do Setor de Saúde do IFRN</h1>
+            <p class="text-muted mb-0">
+                Painel de apoio à decisão (SAD) com indicadores em tempo real, gerenciamento de equipe, agendamentos e mapa georreferenciado dos campi.
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'lista_agendamentos' %}" class="btn btn-ifrn">Novo Agendamento</a>
+            <a href="{% url 'mapa_campi' %}" class="btn btn-outline-secondary">Mapa dos Campi</a>
+        </div>
+    </div>
+</div>
+
+<!-- Cards com os 7 Indicadores SAD -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card-indicador">
+            <div class="indicador-titulo">Funcionários Cadastrados</div>
+            <div class="indicador-valor">{{ total_funcionarios }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card-indicador">
+            <div class="indicador-titulo">Usuários Cadastrados</div>
+            <div class="indicador-valor">{{ total_usuarios }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card-indicador">
+            <div class="indicador-titulo">Total de Agendamentos</div>
+            <div class="indicador-valor">{{ total_agendamentos }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card-indicador">
+            <div class="indicador-titulo">Agendamentos Confirmados</div>
+            <div class="indicador-valor">{{ total_confirmados }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-4">
+        <div class="card-indicador">
+            <div class="indicador-titulo">Horários Disponíveis (7 dias)</div>
+            <div class="indicador-valor">{{ total_horarios_disponiveis }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-4">
+        <div class="card-indicador destaque-vermelho">
+            <div class="indicador-titulo">Dia com Mais Agendamentos</div>
+            <div class="indicador-valor fs-5">{{ dia_mais_agendamentos }}</div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4 col-lg-4">
+        <div class="card-indicador">
+            <div class="indicador-titulo">Dia com Mais Horários Livres</div>
+            <div class="indicador-valor fs-5">{{ dia_mais_disponiveis }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos do Dashboard SAD (Chart.js) -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card-ifrn h-100">
+            <div class="card-ifrn-header">Gráfico 1 — Agendamentos por Dia</div>
+            <div class="p-3">
+                <canvas id="graficoAgendamentosDia" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-ifrn h-100">
+            <div class="card-ifrn-header">Gráfico 2 — Horários Disponíveis por Dia (Próximos 7 dias)</div>
+            <div class="p-3">
+                <canvas id="graficoHorariosDisponiveis" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Atalhos para Demonstração da API JSON -->
+<div class="card-ifrn p-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <span class="small fw-semibold text-muted">Endpoints da API JSON (Django Nativo):</span>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'api_resumo' %}" target="_blank" class="btn btn-sm btn-outline-success">GET /api/resumo/</a>
+            <a href="{% url 'api_dias_agendados' %}" target="_blank" class="btn btn-sm btn-outline-success">GET /api/dias-agendados/</a>
+            <a href="{% url 'api_dias_disponiveis' %}" target="_blank" class="btn btn-sm btn-outline-success">GET /api/dias-disponiveis/</a>
+        </div>
+    </div>
+</div>
+
+{{ dados_grafico_agendamentos|json_script:"dados-agendamentos" }}
+{{ dados_grafico_disponiveis|json_script:"dados-disponiveis" }}
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard_sad.js' %}"></script>
+{% endblock %}

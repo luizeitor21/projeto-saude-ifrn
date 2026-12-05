@@ -1,0 +1,164 @@
+:root {
+    --ifrn-verde: #2f9e41;
+    --ifrn-verde-escuro: #1e6b2b;
+    --ifrn-verde-claro: #eaf6ec;
+    --ifrn-vermelho: #cd191e;
+    --ifrn-vermelho-escuro: #a31216;
+    --ifrn-branco: #ffffff;
+    --ifrn-cinza-claro: #f4f6f8;
+    --ifrn-borda: #dce2e8;
+    --ifrn-texto: #212529;
+}
+
+body {
+    background-color: var(--ifrn-cinza-claro);
+    color: var(--ifrn-texto);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Barra de Navegação Institucional */
+.navbar-ifrn {
+    background-color: var(--ifrn-verde);
+    border-bottom: 4px solid var(--ifrn-vermelho);
+}
+
+.navbar-ifrn .navbar-brand {
+    color: var(--ifrn-branco);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.navbar-ifrn .nav-link {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 0.45rem 0.85rem;
+    transition: background-color 0.2s ease;
+}
+
+.navbar-ifrn .nav-link:hover,
+.navbar-ifrn .nav-link.active {
+    background-color: var(--ifrn-verde-escuro);
+    color: var(--ifrn-branco);
+}
+
+.badge-institucional {
+    background-color: var(--ifrn-vermelho);
+    color: var(--ifrn-branco);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+/* Cartões e Painéis */
+.card-ifrn {
+    background-color: var(--ifrn-branco);
+    border: 1px solid var(--ifrn-borda);
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.card-ifrn-header {
+    background-color: var(--ifrn-branco);
+    border-bottom: 2px solid var(--ifrn-verde-claro);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: var(--ifrn-verde-escuro);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+/* Cards de Indicadores (SAD) */
+.card-indicador {
+    background-color: var(--ifrn-branco);
+    border: 1px solid var(--ifrn-borda);
+    border-left: 5px solid var(--ifrn-verde);
+    border-radius: 8px;
+    padding: 1.1rem 1.2rem;
+    height: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.card-indicador.destaque-vermelho {
+    border-left-color: var(--ifrn-vermelho);
+}
+
+.card-indicador .indicador-titulo {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #5c6670;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.card-indicador .indicador-valor {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--ifrn-texto);
+    line-height: 1.2;
+}
+
+/* Botões Institucionais */
+.btn-ifrn {
+    background-color: var(--ifrn-verde);
+    border-color: var(--ifrn-verde);
+    color: var(--ifrn-branco);
+    font-weight: 500;
+}
+
+.btn-ifrn:hover {
+    background-color: var(--ifrn-verde-escuro);
+    border-color: var(--ifrn-verde-escuro);
+    color: var(--ifrn-branco);
+}
+
+.btn-ifrn-vermelho {
+    background-color: var(--ifrn-vermelho);
+    border-color: var(--ifrn-vermelho);
+    color: var(--ifrn-branco);
+    font-weight: 500;
+}
+
+.btn-ifrn-vermelho:hover {
+    background-color: var(--ifrn-vermelho-escuro);
+    border-color: var(--ifrn-vermelho-escuro);
+    color: var(--ifrn-branco);
+}
+
+/* Tabelas */
+.table-ifrn thead {
+    background-color: var(--ifrn-verde-claro);
+    color: var(--ifrn-verde-escuro);
+}
+
+.table-ifrn th {
+    font-weight: 600;
+    border-bottom: 2px solid var(--ifrn-verde);
+}
+
+/* Mapa SIG */
+#mapa-campi {
+    width: 100%;
+    height: 480px;
+    border-radius: 8px;
+    border: 1px solid var(--ifrn-borda);
+    z-index: 1;
+}
+
+/* Rodapé */
+.footer-ifrn {
+    background-color: var(--ifrn-branco);
+    border-top: 1px solid var(--ifrn-borda);
+    color: #5c6670;
+    font-size: 0.88rem;
+}

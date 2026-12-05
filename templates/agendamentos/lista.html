@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Agendamentos — Setor de Saúde IFRN{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Agendamento -->
+    <div class="col-lg-4">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header">Novo Agendamento de Atendimento</div>
+            <div class="p-3">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">
+                            {{ form.non_field_errors|striptags }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-ifrn">Confirmar Agendamento</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Agendamentos Realizados -->
+    <div class="col-lg-8">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header d-flex justify-content-between align-items-center">
+                <span>Agendamentos Realizados</span>
+                <span class="badge bg-secondary">{{ agendamentos|length }} registro(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-ifrn">
+                    <thead>
+                        <tr>
+                            <th>Data / Horário</th>
+                            <th>Usuário</th>
+                            <th>Funcionário</th>
+                            <th>Descrição</th>
+                            <th>Status</th>
+                            <th class="text-end">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for agendamento in agendamentos %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ agendamento.data|date:"d/m/Y" }}</div>
+                                    <span class="badge bg-light text-dark border">{{ agendamento.horario }}</span>
+                                </td>
+                                <td>
+                                    <div>{{ agendamento.usuario.nome_completo }}</div>
+                                    <small class="text-muted">{{ agendamento.usuario.matricula }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ agendamento.funcionario.nome_completo }}</div>
+                                    <small class="text-muted">{{ agendamento.funcionario.get_cargo_display }} • {{ agendamento.funcionario.campus.nome }}</small>
+                                </td>
+                                <td class="small">{{ agendamento.descricao }}</td>
+                                <td>
+                                    {% if agendamento.status == 'CONFIRMADO' %}
+                                        <span class="badge bg-success">Confirmado</span>
+                                    {% elif agendamento.status == 'AGENDADO' %}
+                                        <span class="badge bg-primary">Agendado</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Cancelado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if agendamento.status != 'CANCELADO' %}
+                                        <form method="post" action="{% url 'cancelar_agendamento' agendamento.pk %}" onsubmit="return confirm('Deseja cancelar este agendamento?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-ifrn-vermelho">Cancelar</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Nenhum agendamento registrado até o momento.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

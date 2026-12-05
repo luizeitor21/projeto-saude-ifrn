@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Usuários — Setor de Saúde IFRN{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Formulário de Cadastro / Edição -->
+    <div class="col-lg-4">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header">
+                {% if usuario_editando %}
+                    Editar Usuário
+                {% else %}
+                    Cadastrar Usuário
+                {% endif %}
+            </div>
+            <div class="p-3">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-ifrn">
+                            {% if usuario_editando %}Salvar Alterações{% else %}Cadastrar Usuário{% endif %}
+                        </button>
+                        {% if usuario_editando %}
+                            <a href="{% url 'lista_usuarios' %}" class="btn btn-outline-secondary">Cancelar Edição</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Usuários Cadastrados -->
+    <div class="col-lg-8">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header d-flex justify-content-between align-items-center">
+                <span>Usuários Cadastrados</span>
+                <span class="badge bg-secondary">{{ usuarios|length }} registro(s)</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-ifrn">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Matrícula</th>
+                            <th>Campus</th>
+                            <th>E-mail</th>
+                            <th>Telefone</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                            <tr>
+                                <td class="fw-semibold">{{ usuario.nome_completo }}</td>
+                                <td>{{ usuario.matricula }}</td>
+                                <td>{{ usuario.campus.nome }}</td>
+                                <td class="small">{{ usuario.email }}</td>
+                                <td class="small">{{ usuario.telefone }}</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{% url 'editar_usuario' usuario.pk %}" class="btn btn-sm btn-outline-success">Editar</a>
+                                        <form method="post" action="{% url 'excluir_usuario' usuario.pk %}" onsubmit="return confirm('Deseja realmente excluir o usuário {{ usuario.nome_completo }}?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-ifrn-vermelho">Excluir</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    Nenhum usuário cadastrado até o momento.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

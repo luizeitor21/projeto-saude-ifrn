@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mapa dos Campi (SIG) — Setor de Saúde IFRN{% endblock %}
+
+{% block extra_css %}
+<!-- Leaflet.js CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block content %}
+<div class="card-ifrn p-4 mb-4">
+    <span class="badge-institucional mb-2 d-inline-block">SIG — Sistema de Informação Geográfica</span>
+    <h1 class="h4 fw-bold mb-1">Mapa dos Campi do IFRN</h1>
+    <p class="text-muted mb-0">
+        Visualização georreferenciada das unidades do IFRN com base nas coordenadas (latitude e longitude) armazenadas no banco de dados. Clique sobre um marcador para ver os detalhes do setor de saúde do campus.
+    </p>
+</div>
+
+<div class="row g-4">
+    <!-- Formulário para cadastrar coordenadas de novos campi -->
+    <div class="col-lg-4">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header">Cadastrar Campus e Coordenadas</div>
+            <div class="p-3">
+                <div class="alert alert-light border small mb-3">
+                    <strong>Dica SIG:</strong> Você pode digitar as coordenadas manualmente ou <strong>clicar diretamente no mapa</strong> ao lado para preencher latitude e longitude automaticamente.
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-ifrn">Salvar Campus no Mapa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mapa Interativo e Tabela de Campi -->
+    <div class="col-lg-8">
+        <div class="card-ifrn mb-4">
+            <div class="card-ifrn-header d-flex justify-content-between align-items-center">
+                <span>Mapa Interativo (OpenStreetMap)</span>
+                <span class="badge bg-success">{{ campi|length }} campus(i) plotado(s)</span>
+            </div>
+            <div class="p-3">
+                <div id="mapa-campi"></div>
+            </div>
+        </div>
+
+        <div class="card-ifrn">
+            <div class="card-ifrn-header">Campi Cadastrados no Banco de Dados</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-ifrn">
+                    <thead>
+                        <tr>
+                            <th>Campus</th>
+                            <th>Cidade</th>
+                            <th>Latitude / Longitude</th>
+                            <th>Equipe / Usuários</th>
+                            <th class="text-end">Localizar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for campus in campi %}
+                            <tr>
+                                <td class="fw-semibold">{{ campus.nome }}</td>
+                                <td>{{ campus.cidade }}</td>
+                                <td class="small">{{ campus.latitude }}, {{ campus.longitude }}</td>
+                                <td class="small">
+                                    {{ campus.total_funcionarios }} func. • {{ campus.total_usuarios }} usu.
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-success btn-focar-campus" data-campus-id="{{ campus.id }}">
+                                        Ver no mapa
+                                    </button>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    Nenhum campus cadastrado ainda. Utilize o formulário ao lado para adicionar o primeiro campus.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ campi_json|json_script:"dados-campi" }}
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet.js -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'js/mapa_sig.js' %}"></script>
+{% endblock %}
