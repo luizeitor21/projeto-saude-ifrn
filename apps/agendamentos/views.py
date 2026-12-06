@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -5,7 +6,7 @@ from django.views.decorators.http import require_POST
 from .forms import AgendamentoForm
 from .models import Agendamento
 
-
+@login_required
 def lista_agendamentos(request):
     if request.method == 'POST':
         form = AgendamentoForm(request.POST)
@@ -29,7 +30,7 @@ def lista_agendamentos(request):
     }
     return render(request, 'agendamentos/lista.html', contexto)
 
-
+@login_required
 @require_POST
 def cancelar_agendamento(request, pk):
     agendamento = get_object_or_404(Agendamento, pk=pk)

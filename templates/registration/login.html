@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Acesso ao Sistema — Setor de Saúde IFRN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card-ifrn">
+            <div class="card-ifrn-header text-center">
+                <span class="badge-institucional mb-2 d-inline-block">Acesso Restrito</span>
+                <h1 class="h5 fw-bold mb-0 text-dark">Setor de Saúde — IFRN</h1>
+            </div>
+            <div class="p-4">
+                {% if form.errors %}
+                    <div class="alert alert-danger small" role="alert">
+                        Usuário ou senha inválidos. Verifique suas credenciais e tente novamente.
+                    </div>
+                {% endif %}
+
+                {% if next %}
+                    <div class="alert alert-warning small" role="alert">
+                        Faça login com uma conta autorizada para acessar esta página.
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label fw-semibold">Usuário</label>
+                        <input type="text" name="username" id="id_username" class="form-control" autofocus required placeholder="Digite seu usuário">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label fw-semibold">Senha</label>
+                        <input type="password" name="password" id="id_password" class="form-control" required placeholder="Digite sua senha">
+                    </div>
+
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-ifrn">Entrar no Sistema</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

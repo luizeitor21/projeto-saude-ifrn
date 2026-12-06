@@ -20,7 +20,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Aplicações do Sistema de Saúde do IFRN
+    # Bibliotecas de API e Documentação OpenAPI 3
+    'rest_framework',
+    'rest_framework.authtoken',
+    'drf_spectacular',
+    # Aplicações do Sistema Setor de Saúde IFRN
     'apps.funcionarios',
     'apps.usuarios',
     'apps.agendamentos',
@@ -28,8 +32,34 @@ INSTALLED_APPS = [
     'apps.api',
 ]
 
+# Configurações da API (Django REST Framework)
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# Documentação OpenAPI 3 / Swagger UI (Padrão SUAP IFRN)
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API do Setor de Saúde — IFRN',
+    'DESCRIPTION': (
+        'API RESTful para integração com aplicativos móveis e dispositivos IoT. '
+        'Disponibiliza CRUD completo de Campi, Funcionários, Usuários e Agendamentos, '
+        'autenticação por Token e indicadores analíticos do SAD.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+}
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -85,9 +115,12 @@ TIME_ZONE = 'America/Fortaleza'
 USE_I18N = True
 USE_TZ = True
 
-# Arquivos estáticos (CSS e JS)
+# Arquivos Estáticos
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# Configurações de Autenticação Web
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'login'

@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.shortcuts import redirect, render
 
@@ -11,6 +12,7 @@ from .forms import CampusForm
 from .models import Campus
 
 
+@login_required
 def pagina_inicial(request):
     total_funcionarios = Funcionario.objects.count()
     total_usuarios = Usuario.objects.count()
@@ -76,7 +78,7 @@ def pagina_inicial(request):
     }
     return render(request, 'home.html', contexto)
 
-
+@login_required
 def mapa_campi(request):
     if request.method == 'POST':
         form = CampusForm(request.POST)

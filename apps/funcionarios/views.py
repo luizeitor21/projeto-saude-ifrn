@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -5,7 +6,7 @@ from django.views.decorators.http import require_POST
 from .forms import FuncionarioForm
 from .models import Funcionario
 
-
+@login_required
 def lista_funcionarios(request):
     if request.method == 'POST':
         form = FuncionarioForm(request.POST)
@@ -25,7 +26,7 @@ def lista_funcionarios(request):
     }
     return render(request, 'funcionarios/lista.html', contexto)
 
-
+@login_required
 def editar_funcionario(request, pk):
     funcionario = get_object_or_404(Funcionario, pk=pk)
 
@@ -49,6 +50,7 @@ def editar_funcionario(request, pk):
 
 
 @require_POST
+@login_required
 def excluir_funcionario(request, pk):
     funcionario = get_object_or_404(Funcionario, pk=pk)
     nome = funcionario.nome_completo

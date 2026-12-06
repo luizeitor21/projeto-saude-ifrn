@@ -12,36 +12,40 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-ifrn shadow-sm">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
-                <span class="badge-institucional">IFRN</span>
-                <span>Setor de Saúde — Agendamentos</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegação">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto gap-1">
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Início / Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'lista_agendamentos' %}active{% endif %}" href="{% url 'lista_agendamentos' %}">Agendamentos</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'funcionario' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'lista_funcionarios' %}">Funcionários</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'usuario' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'lista_usuarios' %}">Usuários</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'mapa_campi' %}active{% endif %}" href="{% url 'mapa_campi' %}">Mapa dos Campi</a>
-                    </li>
-                </ul>
+    <div class="collapse navbar-collapse" id="menuPrincipal">
+                {% if user.is_authenticated %}
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Início / Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'lista_agendamentos' %}active{% endif %}" href="{% url 'lista_agendamentos' %}">Agendamentos</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'funcionario' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'lista_funcionarios' %}">Funcionários</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'usuario' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'lista_usuarios' %}">Usuários</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'mapa_campi' %}active{% endif %}" href="{% url 'mapa_campi' %}">Mapa dos Campi</a>
+                        </li>
+                        <li class="nav-item ms-lg-2 d-flex align-items-center gap-2">
+                            <span class="text-white small">Olá, <strong>{{ user.username }}</strong></span>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-ifrn-vermelho">Sair</button>
+                            </form>
+                        </li>
+                    </ul>
+                {% else %}
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{% url 'login' %}">Entrar</a>
+                        </li>
+                    </ul>
+                {% endif %}
             </div>
-        </div>
-    </nav>
 
     <main class="container my-4">
         {% if messages %}
