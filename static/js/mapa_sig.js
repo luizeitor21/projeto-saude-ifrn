@@ -1,5 +1,6 @@
 function inicializarMapaCampi() {
     const containerMapa =
+        document.getElementById('mapa-campi') ||
         document.getElementById('mapaCampi') ||
         document.getElementById('mapa') ||
         document.getElementById('map');
@@ -23,7 +24,8 @@ function inicializarMapaCampi() {
     // Carrega os dados dos campi enviados pelo Django via json_script
     const elementoDados =
         document.getElementById('dados-campi') ||
-        document.getElementById('campi-data');
+        document.getElementById('campi-data') ||
+        document.querySelector('script[type="application/json"]');
     let listaCampi = [];
 
     if (elementoDados) {
