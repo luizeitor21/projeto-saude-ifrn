@@ -1,8 +1,13 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const containerMapa = document.getElementById('mapaCampi') || document.getElementById('mapa');
-    if (!containerMapa) {
+function inicializarMapaCampi() {
+    const containerMapa =
+        document.getElementById('mapaCampi') ||
+        document.getElementById('mapa') ||
+        document.getElementById('map');
+
+    if (!containerMapa || containerMapa.dataset.inicializado === 'true') {
         return;
     }
+    containerMapa.dataset.inicializado = 'true';
 
     // Coordenadas centrais do Rio Grande do Norte (RN)
     const centroRN = [-5.7945, -36.5500];
@@ -16,7 +21,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }).addTo(mapa);
 
     // Carrega os dados dos campi enviados pelo Django via json_script
-    const elementoDados = document.getElementById('dados-campi') || document.getElementById('campi-data');
+    const elementoDados =
+        document.getElementById('dados-campi') ||
+        document.getElementById('campi-data');
     let listaCampi = [];
 
     if (elementoDados) {
@@ -65,7 +72,12 @@ document.addEventListener('DOMContentLoaded', function () {
         mapa.fitBounds(limites, { padding: [40, 40], maxZoom: 11 });
     }
 
-    // Captura clique no mapa para preencher Latitude e Longitude no formulário de cadastro
+    // Garante o redimensionamento correto dos blocos no Render
+    setTimeout(function () {
+        mapa.invalidateSize();
+    }, 250);
+
+    // Captura clique no mapa para preencher Latitude e Longitude no formulário
     const campoLatitude = document.getElementById('id_latitude');
     const campoLongitude = document.getElementById('id_longitude');
     let marcadorSelecao = null;
@@ -91,4 +103,10 @@ document.addEventListener('DOMContentLoaded', function () {
             .bindPopup(`<strong>Novo ponto selecionado</strong><br>Lat: ${lat}<br>Lng: ${lng}`)
             .openPopup();
     });
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarMapaCampi);
+} else {
+    inicializarMapaCampi();
+}
