@@ -14,10 +14,9 @@ function inicializarMapaCampi() {
     const centroRN = [-5.7945, -36.5500];
     const mapa = L.map(containerMapa.id).setView(centroRN, 7);
 
-    // Camada visual CartoDB Voyager (baseada no OpenStreetMap, sem bloqueio 403)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
+    // Camada visual Esri World Street Map (gratuita, HTTPS e sem exigência de API Key)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand)',
         maxZoom: 19
     }).addTo(mapa);
 
