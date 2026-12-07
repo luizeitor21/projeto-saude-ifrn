@@ -1,82 +1,94 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const elementoDados = document.getElementById('dados-campi');
-    const containerMapa = document.getElementById('mapa-campi');
-
-    if (!elementoDados || !containerMapa) {
+    const containerMapa = document.getElementById('mapaCampi') || document.getElementById('mapa');
+    if (!containerMapa) {
         return;
     }
 
-    const campi = JSON.parse(elementoDados.textContent);
+    // Coordenadas centrais do Rio Grande do Norte (RN)
+    const centroRN = [-5.7945, -36.5500];
+    const mapa = L.map(containerMapa.id).setView(centroRN, 7);
 
-    // Centraliza inicialmente no estado do Rio Grande do Norte
-    const mapa = L.map('mapa-campi').setView([-5.7945, -36.5260], 8);
-
-    // Camada base gratuita do OpenStreetMap
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
+    // Camada visual CartoDB Voyager (baseada no OpenStreetMap, sem bloqueio 403)
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 19
     }).addTo(mapa);
 
-    const marcadoresPorId = {};
-    const coordenadas = [];
+    // Carrega os dados dos campi enviados pelo Django via json_script
+    const elementoDados = document.getElementById('dados-campi') || document.getElementById('campi-data');
+    let listaCampi = [];
 
-    campi.forEach(function (campus) {
-        const lat = Number(campus.latitude);
-        const lng = Number(campus.longitude);
-
-        if (Number.isNaN(lat) || Number.isNaN(lng)) {
-            return;
+    if (elementoDados) {
+        try {
+            listaCampi = JSON.parse(elementoDados.textContent);
+        } catch (erro) {
+            console.error('Erro ao interpretar JSON dos campi:', erro);
         }
-
-        const popupHtml = `
-            <div style="min-width: 210px;">
-                <strong style="color: #1e6b2b; font-size: 14px;">${campus.nome}</strong><br>
-                <span class="text-muted">${campus.cidade} — RN</span><br>
-                <small>${campus.endereco}</small>
-                <hr style="margin: 6px 0;">
-                <small>
-                    <strong>Funcionários de Saúde:</strong> ${campus.total_funcionarios}<br>
-                    <strong>Usuários Cadastrados:</strong> ${campus.total_usuarios}<br>
-                    <strong>Coordenadas:</strong> ${lat.toFixed(4)}, ${lng.toFixed(4)}
-                </small>
-            </div>
-        `;
-
-        const marcador = L.marker([lat, lng]).addTo(mapa).bindPopup(popupHtml);
-        marcadoresPorId[campus.id] = marcador;
-        coordenadas.push([lat, lng]);
-    });
-
-    // Ajusta automaticamente o enquadramento do mapa conforme os campi cadastrados
-    if (coordenadas.length === 1) {
-        mapa.setView(coordenadas[0], 14);
-    } else if (coordenadas.length > 1) {
-        mapa.fitBounds(coordenadas, { padding: [40, 40] });
     }
 
-    // Botões "Ver no mapa" da tabela de campi
-    document.querySelectorAll('.btn-focar-campus').forEach(function (botao) {
-        botao.addEventListener('click', function () {
-            const campusId = botao.getAttribute('data-campus-id');
-            const marcador = marcadoresPorId[campusId];
+    // Plota os marcadores de cada campus cadastrado
+    const coordenadasPlotadas = [];
 
-            if (marcador) {
-                const pos = marcador.getLatLng();
-                mapa.flyTo(pos, 15, { duration: 0.8 });
-                marcador.openPopup();
-                containerMapa.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        });
+    listaCampi.forEach(function (campus) {
+        const lat = parseFloat(campus.latitude);
+        const lng = parseFloat(campus.longitude);
+
+        if (!isNaN(lat) && !isNaN(lng)) {
+            coordenadasPlotadas.push([lat, lng]);
+
+            const totalFuncionarios = campus.total_funcionarios ?? 0;
+            const totalUsuarios = campus.total_usuarios ?? 0;
+
+            const conteudoPopup = `
+                <div style="min-width: 200px;">
+                    <strong style="color: #006633; font-size: 14px;">${campus.nome}</strong><br>
+                    <span class="text-muted small">${campus.cidade || ''}</span>
+                    <hr class="my-1">
+                    <div class="small mb-1"><strong>Endereço:</strong> ${campus.endereco || 'Não informado'}</div>
+                    <div class="small">
+                        <span class="badge bg-success">${totalFuncionarios} profissional(is)</span>
+                        <span class="badge bg-secondary">${totalUsuarios} usuário(s)</span>
+                    </div>
+                </div>
+            `;
+
+            L.marker([lat, lng])
+                .addTo(mapa)
+                .bindPopup(conteudoPopup);
+        }
     });
 
-    // Preenche automaticamente latitude e longitude ao clicar em qualquer ponto do mapa
-    mapa.on('click', function (evento) {
-        const campoLat = document.getElementById('id_latitude');
-        const campoLng = document.getElementById('id_longitude');
+    // Ajusta o zoom automaticamente para enquadrar todos os campi plotados
+    if (coordenadasPlotadas.length > 0) {
+        const limites = L.latLngBounds(coordenadasPlotadas);
+        mapa.fitBounds(limites, { padding: [40, 40], maxZoom: 11 });
+    }
 
-        if (campoLat && campoLng) {
-            campoLat.value = evento.latlng.lat.toFixed(6);
-            campoLng.value = evento.latlng.lng.toFixed(6);
+    // Captura clique no mapa para preencher Latitude e Longitude no formulário de cadastro
+    const campoLatitude = document.getElementById('id_latitude');
+    const campoLongitude = document.getElementById('id_longitude');
+    let marcadorSelecao = null;
+
+    mapa.on('click', function (evento) {
+        const lat = evento.latlng.lat.toFixed(6);
+        const lng = evento.latlng.lng.toFixed(6);
+
+        if (campoLatitude) {
+            campoLatitude.value = lat;
         }
+        if (campoLongitude) {
+            campoLongitude.value = lng;
+        }
+
+        if (marcadorSelecao) {
+            marcadorSelecao.setLatLng(evento.latlng);
+        } else {
+            marcadorSelecao = L.marker(evento.latlng).addTo(mapa);
+        }
+
+        marcadorSelecao
+            .bindPopup(`<strong>Novo ponto selecionado</strong><br>Lat: ${lat}<br>Lng: ${lng}`)
+            .openPopup();
     });
 });

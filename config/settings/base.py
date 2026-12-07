@@ -124,3 +124,5 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
+
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
